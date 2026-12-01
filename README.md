@@ -1,0 +1,2 @@
+# Mihome-Desktop
+Windows桌面版米家控制面板，采用homeassistant接口和mi_home_cli项目
