@@ -2,29 +2,15 @@
 
 基于开源项目 [`slightc/mi_home_cli`](https://github.com/slightc/mi_home_cli) 的图形化米家控制台。
 界面仍是之前的网页版，现在装进**原生 WebView2 桌面窗口**：不启动 Edge 浏览器，
-不会再有 Edge 权限提示或白屏。
 
-> 这台机器没有 Rust/MSVC 工具链，所以没有用 Tauri 2 的 Rust 壳；
-> 这版使用 Tauri 2 同款的 Windows WebView2 渲染层（C# 原生宿主），界面和交互完全一致。
-
-不包含场景与自动化；本项目与小米公司无关。
+<img width="1710" height="1117" alt="image" src="https://github.com/user-attachments/assets/b5f44e1f-948f-4011-a25c-97f961db8b01" />
 
 ---
 
 ## Windows 便携版（推荐）
 
-```text
-dist-webview\MiHomeStudio\MiHomeStudio.exe
-```
-
-复制整个 `MiHomeStudio` 文件夹到任意位置，双击 exe：
-
-- 不需要安装 Python
-- 不需要 cmd
-- 正常使用不会打开 Edge 浏览器
 - 登录有两种方式：应用内嵌的小米官方登录页（默认，登录后自动完成），或系统浏览器 + 粘贴回调链接
 - 原生窗口里直接显示之前的网页版控制台
-- 按系统缩放（125% / 150%）以真实分辨率渲染，字体清晰不发虚
 - 首次运行在 exe 旁创建 `data\config`，凭据、缓存、日志都在这里
 - 必须保留 `server\`、`_internal` 等文件夹，不要只复制 exe
 - 未签名程序可能触发 SmartScreen：选择「更多信息 → 仍要运行」
@@ -33,13 +19,6 @@ dist-webview\MiHomeStudio\MiHomeStudio.exe
 
 ![设备概览](screenshots/webview-main.png)
 
-重新打包：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build_webview.ps1
-```
-
----
 
 ## 使用
 
@@ -57,7 +36,6 @@ powershell -ExecutionPolicy Bypass -File .\build_webview.ps1
 
 支持区域：中国大陆、欧洲、印度、俄罗斯、新加坡、美国。多个小米账号用不同 profile 隔离。
 
----
 
 ## 设备排序与置顶
 
@@ -65,15 +43,6 @@ powershell -ExecutionPolicy Bypass -File .\build_webview.ps1
 - 每张设备卡片右上角有 `☆`：点击置顶，变成 `★`；再次点击取消。
 - 置顶关系保存在当前 profile 的 `pins.json`，刷新、重启后仍然保持。
 - 置顶设备优先于在线排序，即使离线也会固定在最前。
-
-底层接口：
-
-```text
-GET  /api/pins
-POST /api/devices/{did}/pin   {"pinned": true}
-```
-
----
 
 ## 功能
 
@@ -93,68 +62,6 @@ POST /api/devices/{did}/pin   {"pinned": true}
 
 不包含：米家场景、自动化、摄像机报警录像、中枢网关本地控制。
 
----
-
-## 数据与隐私
-
-默认配置目录：exe 同级的 `data/config`。
-
-```
-data/config/
-├── config.json
-└── profiles/<profile>/
-    ├── auth.json          # 访问 / 刷新 token
-    ├── devices.json       # 设备清单（含局域网 token）
-    ├── aliases.json
-    ├── lan.json
-    ├── pins.json          # 置顶设备
-    ├── oauth_link.json    # 首次 OAuth 授权已完成标记
-    └── spec/              # MIoT spec 缓存
-```
-
-设置 `MI_HOME_STUDIO_CONFIG_DIR` 可改变位置。本地服务只监听 `127.0.0.1`，
-由 WebView2 窗口访问；不启动外部浏览器，不引用 CDN，不上传凭据。
-
----
-
-## 源码运行
-
-```powershell
-pip install -r requirements.txt
-
-# 原生 WebView2 窗口（需要先构建本地服务）
-powershell -ExecutionPolicy Bypass -File .\build_webview.ps1
-
-# 直接跑网页版调试
-.\run.cmd
-# 或
-python -m uvicorn app.main:app --app-dir . --host 127.0.0.1 --port 11731
-```
-
-目录：
-
-```
-webview_host/Program.cs  # WebView2 原生宿主（C#）
-server_main.py           # 本地服务入口（供原生宿主启动）
-build_webview.ps1        # 服务 + WebView2 宿主打包
-native_app.py            # 早期 Tk 版本，保留但不再作为主界面
-app/service.py           # mi_home_cli core 服务封装
-app/static/              # 网页版前端
-app/main.py              # FastAPI 路由
-```
-
----
-
-## 真实账号验证
-
-- 真实小米账号：小米网页登录 + 确认授权、token 换取、家庭与 7 台设备同步。
-- 真机范围严格限定为**空气净化器**：读取 Spec、全部状态；模式「挡位」→「自动」，
-  回读确认后恢复「挡位」；最终保持关机。
-- 同一净化器完成语义控制 / 动作 `dry-run`，以及云端 MQTT `ready` 订阅（3 个 topic）。
-- 未操作其他设备或开关。
-- `pytest`：18 项后端 / 登录回调 / 演示设备测试通过。
-
----
 
 ## 许可与署名
 
