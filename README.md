@@ -3,7 +3,7 @@
 - 基于开源项目 [`slightc/mi_home_cli`](https://github.com/slightc/mi_home_cli) 的图形化米家控制台。
 - 界面仍是之前的网页版，现在装进**原生 WebView2 桌面窗口**：不启动 Edge 浏览器，
 
-Version 1.0
+- Version 1.0
 
 - 桌面端的便捷米家设备管理
 - 支持小米账号的扫码、账号密码、链接三种登录方式。
